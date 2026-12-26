@@ -1,5 +1,12 @@
 # Stock-Market-Price-Prediction-and-Analysis-Using-Python
 
+<!-- demo -->
+# Result at a Glance
+
+![Actual and predicted NIFTY 50 closing prices on the test period](images/result.jpg)
+
+*Predicted and actual prices on the last 274 trading days, kept out of training: 1.62% average error, but only 52% of directions right. See the [notebook](Demonstration.ipynb) or read the [report](Report%20%26%20PPT/Report.pdf).*
+
 # Project Overview
 - Developed a Stock Market Price Prediction & Analysis System using Python, Machine Learning, and Deep Learning techniques for financial data analytics and forecasting.
 - Collected and analyzed historical OHLCV stock market data using the yfinance API and NIFTY 50 datasets covering 2019–2024 market trends.
