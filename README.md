@@ -152,7 +152,7 @@ The chart shows why. The predicted line is smooth, reacts late and stays below t
 <details>
 <summary><b>Check the simple guess yourself</b></summary>
 
-**Get the exact number yourself:** run the notebook, then add this at the end.
+**Get the exact number:** run the notebook, then add this at the end.
 
 ```python
 today, tomorrow = actual_price[:-1], actual_price[1:]
