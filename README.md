@@ -16,32 +16,42 @@ We trained a model on six years of NIFTY 50 prices to predict the next day’s c
 
 ## The project, start to end
 
-**1. The question**<br>
-Can a neural network learn something useful about tomorrow’s NIFTY 50 price from past prices alone?
+**1. The question**
 
-**2. My part**<br>
-In a team of two, I collected the data, wrote the code, trained the model and wrote the report.
+- Can a model learn tomorrow’s NIFTY 50 price from past prices?
 
-**3. The data**<br>
-Daily prices from Yahoo Finance, 2019 to 2024, which is 1,477 trading days. We also studied common indicators, but the model itself sees only closing prices.
+**2. My part**
 
-**4. The model**<br>
-We used an LSTM, a network made for data that comes in order. It reads 60 days and predicts the next one.
+- Team of two.
+- I collected the data, wrote the code, trained the model and wrote the report.
 
-**5. Testing it fairly**<br>
-We trained on the oldest 80% and tested on the most recent 20%, which is 274 days. A random split would have let the model see the future.
+**3. How we did it**
 
-**6. The result**<br>
-1.62% average error, but only 52% of up or down moves right. That is almost a coin toss.
+- Data: 1,477 trading days, 2019 to 2024, from Yahoo Finance.
+- Model: an LSTM that reads 60 days and predicts the next.
+- Test: trained on the oldest 80%, tested on the latest 20%.
 
-**7. What I found later**<br>
-Guessing that tomorrow equals today is off by only about 0.7%. So our model does not beat the simplest guess, and I would not trade with it.
+**4. The result**
 
-**8. What I would change**<br>
-Predict the daily change instead of the price, and scale the data using the training part only. Then compare every version with the simple guess.
+- Average error: 1.62%.
+- Up or down right: only 52%, almost a coin toss.
 
-**9. What I learned**<br>
-One good number can hide a weak model. Always compare with the simplest guess first.
+**5. What I found later**
+
+- Guessing “same as today” is off by only about 0.7%.
+- So our model does not beat the simplest guess.
+- I would not trade with it.
+
+**6. What I would change**
+
+- Predict the daily change, not the price.
+- Scale using training data only.
+- Compare every version with the simple guess.
+
+**7. What I learned**
+
+- One good number can hide a weak model.
+- Always compare with the simplest guess first.
 
 ## In one picture
 
@@ -55,6 +65,78 @@ flowchart TD
     S5["<b>Test</b><br/>Most recent 20%"]
     S0 --> S1 --> S2 --> S3 --> S4 --> S5
 ```
+
+## Questions and answers
+
+Click a line to open it.
+
+<details>
+<summary><b>What questions</b></summary>
+
+**What is an LSTM?**<br>
+A neural network for data that comes in order. It can keep or forget what it saw earlier.
+
+**What goes in and what comes out?**<br>
+60 days of closing prices go in. The next day’s closing price comes out.
+
+**What does 1.62% mean?**<br>
+On average, the predicted price was 1.62% away from the real price. That is about 383 points.
+
+**What is the value if it lost to a simple guess?**<br>
+I can show why a low error misled us, which test proved it, and what I would change.
+
+</details>
+
+<details>
+<summary><b>Why questions</b></summary>
+
+**Why an LSTM?**<br>
+It is made for data in order. But we didn’t compare it with simpler models, and we should have.
+
+**Why split by date?**<br>
+A random split would let the model see the future.
+
+**Why is 1.62% not good enough?**<br>
+Prices change little in a day. Guessing “same as today” is off by only about 0.7%.
+
+**Why didn’t you use the indicators in the model?**<br>
+We kept the first model simple. We used indicators only to study the data, so that is a next step.
+
+</details>
+
+<details>
+<summary><b>How questions</b></summary>
+
+**How did you prepare the data?**<br>
+Checked for missing values, added indicators, scaled the prices from 0 to 1, and made windows of 60 days.
+
+**How did you avoid overfitting?**<br>
+20% dropout, and training stopped early when it no longer improved.
+
+**How did you measure it?**<br>
+Price error, R² and how often the direction was right.
+
+**How did you get the 0.7%?**<br>
+I estimated it from the test chart after the course. It is close, not exact.
+
+</details>
+
+<details>
+<summary><b>What if questions</b></summary>
+
+**What if someone wants to trade with it?**<br>
+I would say no. 52% on direction would not cover trading costs.
+
+**What if future data leaked in?**<br>
+A little did. Prices were scaled using the full period before splitting. I would fix that first.
+
+**What if the market crashes?**<br>
+The model has seen few crashes and reacts late, so I would not trust it then.
+
+**What if you did it again?**<br>
+Start with the simple guess, predict the daily change, and test on several time periods.
+
+</details>
 
 ## More details
 
@@ -169,29 +251,6 @@ print(np.mean(np.abs((tomorrow - today) / tomorrow)) * 100)
 | **R²** | How much of the movement the model explains, where 1 is perfect |
 | **Baseline** | The simplest guess a model has to beat |
 | **Data leakage** | When information from the test period slips into training |
-
-</details>
-
-<details>
-<summary><b>Questions you might have</b></summary>
-
-**If the model lost to a simple guess, what is the value of this project?**<br>
-I learned to check a model properly. I can explain why a low error misled us, which test showed it, and what I would change. That matters more than a good-looking number.
-
-**Why does a 1.62% error not mean it works?**<br>
-Prices usually change little in a day. Guessing that tomorrow equals today is off by only about 0.7%, so the model adds nothing useful yet.
-
-**Why use an LSTM?**<br>
-It is designed for data in sequence, so it was a reasonable choice for daily prices. We didn’t compare it with simpler models, and we should have.
-
-**Would you trade with it?**<br>
-No. With 52% on direction and trading costs on top, it would not be sensible.
-
-**Did future data leak into training?**<br>
-The split was by date, but prices were scaled using the whole period first. That is a small leak, and I would fix it.
-
-**What would you change first?**<br>
-Predict the daily change instead of the price, and compare every version with the simple guess. That decides whether the rest of the work is worth doing.
 
 </details>
 
