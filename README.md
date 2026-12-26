@@ -1,33 +1,12 @@
 # Stock Market Price Prediction & Analysis Using Python
 
-**A model that predicts the next day’s NIFTY 50 closing price, and a clear look at where it falls short.**
+We trained a model on six years of NIFTY 50 prices to predict the next day’s close. The average error was 1.62%, which looks good. But it got the direction right only 52% of the time, and simply guessing “same as today” does better. The real lesson was how to judge a model honestly.
 
 [Notebook](Demonstration.ipynb) | [Run it in Google Colab](https://colab.research.google.com/github/samaythakur/Stock-Market-Price-Prediction-and-Analysis-Using-Python/blob/main/Demonstration.ipynb) | [Report](Report%20%26%20PPT/Report.pdf) | [Slides](Report%20%26%20PPT/PPT.pptx) | [Project page](https://samaythakur.vercel.app/#nifty-50-prediction)
 
-| Made for | When | Team |
-|---|---|---|
-| Course project, sixth semester | March – May 2026 | 2 students |
-
-## Contents
-
-1. [At a glance](#at-a-glance)
-2. [See the result](#see-the-result)
-3. [Understand the project](#understand-the-project)
-4. [How it works](#how-it-works)
-5. [Decisions and results](#decisions-and-results)
-6. [Terms and takeaways](#terms-and-takeaways)
-7. [Run it yourself](#run-it-yourself)
-8. [What is in this repository](#what-is-in-this-repository)
-
-**Short on time?** Read [At a glance](#at-a-glance). New words are explained in [Terms and takeaways](#terms-and-takeaways).
-
-## At a glance
-
-- **Problem:** Can a neural network use past prices to say something useful about tomorrow’s NIFTY 50 close?
-- **What I did:** In a team of two, I collected the data, wrote the code, trained the LSTM and wrote the report.
-- **Result:** 1.62% average price error, but only 52% of up or down moves called right.
-- **Limit:** A simple guess, that tomorrow equals today, does better. So it should not be used for trading.
-- **Tools:** Python, TensorFlow/Keras, Pandas, NumPy, scikit-learn, yfinance
+| Made for | When | Team | Tools |
+|---|---|---|---|
+| Course project, sixth semester | March – May 2026 | 2 students | Python, TensorFlow/Keras, Pandas, NumPy, scikit-learn, yfinance |
 
 ## See the result
 
@@ -35,30 +14,36 @@
 
 *Actual and predicted prices on the last 274 trading days, which were kept out of training.*
 
-## Understand the project
+## The project, start to end
 
-### In simple words
+**1. The question**<br>
+Can a neural network learn something useful about tomorrow’s NIFTY 50 price from past prices alone?
 
-We wanted to see if a computer could learn from past prices and guess tomorrow’s value of the NIFTY 50, India’s main stock index.
+**2. My part**<br>
+In a team of two, I collected the data, wrote the code, trained the model and wrote the report.
 
-We gave it six years of daily prices. It looked at 60 days at a time and guessed the next one. Its guesses were off by only 1.62% on average, which sounds great.
+**3. The data**<br>
+Daily prices from Yahoo Finance, 2019 to 2024, which is 1,477 trading days. We also studied common indicators, but the model itself sees only closing prices.
 
-But when we asked a simpler question, will the price go up or down, it was right only 52% of the time. That is almost a coin toss. Even the guess “tomorrow will be the same as today” has a smaller error. So the real lesson is that a model can look accurate and still not be useful.
+**4. The model**<br>
+We used an LSTM, a network made for data that comes in order. It reads 60 days and predicts the next one.
 
-### Problem
+**5. Testing it fairly**<br>
+We trained on the oldest 80% and tested on the most recent 20%, which is 274 days. A random split would have let the model see the future.
 
-Prices move every day, and a chart can make almost any model look good. The question was whether an LSTM can learn something useful from past prices, and how to judge that fairly.
+**6. The result**<br>
+1.62% average error, but only 52% of up or down moves right. That is almost a coin toss.
 
-### Goal
+**7. What I found later**<br>
+Guessing that tomorrow equals today is off by only about 0.7%. So our model does not beat the simplest guess, and I would not trade with it.
 
-- Collect and clean several years of NIFTY 50 prices.
-- Study trends, daily changes and common market indicators.
-- Train an LSTM to predict the next day’s closing price.
-- Reach an average error below 2%.
+**8. What I would change**<br>
+Predict the daily change instead of the price, and scale the data using the training part only. Then compare every version with the simple guess.
 
-## How it works
+**9. What I learned**<br>
+One good number can hide a weak model. Always compare with the simplest guess first.
 
-### From prices to prediction
+## In one picture
 
 ```mermaid
 flowchart TD
@@ -71,15 +56,12 @@ flowchart TD
     S0 --> S1 --> S2 --> S3 --> S4 --> S5
 ```
 
-### How we built it
+## More details
 
-- Data: daily NIFTY 50 prices from Yahoo Finance.
-- Analysis: moving averages, RSI, MACD, Bollinger Bands and correlation.
-- Model: two LSTM layers (128 and 64 units) with dropout, then two dense layers.
-- Training: up to 50 epochs, stopping early when validation stopped improving.
-- Testing: 1,094 windows for training and 274 later ones for testing, never shuffled.
+Click a line to open it.
 
-### Step by step
+<details>
+<summary><b>Step by step</b></summary>
 
 | Step | What was done |
 |---|---|
@@ -92,40 +74,50 @@ flowchart TD
 | **7. Train** | Up to 50 passes, 32 windows at a time, stopping early when it no longer improves |
 | **8. Measure** | Price error, R² and how often the direction was right |
 
-### Why an LSTM
-
-- Prices come in order, and an LSTM is made for data in order.
-- It can keep or forget what it saw earlier in the 60 days.
-- A plain neural network treats each input on its own.
-- Older methods such as ARIMA mostly follow simple, straight patterns.
-
-### The indicators
-
-| Indicator | What it shows |
-|---|---|
-| **MA20 and MA50** | Average price over the last 20 and 50 days |
-| **RSI** | How strong recent price moves are, from 0 to 100 |
-| **MACD** | The gap between a fast and a slow average |
-| **Bollinger Bands** | How far the price has moved from its usual range |
-
-These were used to study the data. The model itself sees only closing prices.
-
-### What the data showed
-
-| What we looked at | What we found |
-|---|---|
-| **Closing price** | From 7,610 to 26,216 points, with an average of 16,373 |
-| **Daily change** | 0.058% on average, with a typical swing (standard deviation) of 1.17% |
-| **Shape of daily changes** | Rare big moves happen far more often than in a normal curve (kurtosis 18.8), and the biggest are falls (skewness −1.23) |
-| **Price and moving averages** | Almost the same line (correlation 0.99 to 1.00), so the averages add little new information |
-| **Price and RSI** | Almost no link (0.09) |
-| **RSI and MACD** | Move together (0.72) |
-| **Price and volume** | Move in opposite directions over this period (−0.60) |
-
-### The network, in full
+</details>
 
 <details>
-<summary><b>Show each layer</b></summary>
+<summary><b>Decisions and trade-offs</b></summary>
+
+| Decision | Why |
+|---|---|
+| **Split by date instead of at random** | A random split would let the model see the future |
+| **Closing price as the only input** | Keeps the first model simple, but leaves the indicators unused |
+| **Report direction as well as price error** | Direction shows whether the model is useful, not just close |
+
+</details>
+
+<details>
+<summary><b>Results</b></summary>
+
+| Measure | Test period |
+|---|---|
+| **Average percentage error (MAPE)** | 1.62% |
+| **Average error** | 383 points |
+| **RMSE** | 458 points |
+| **R²** | 0.91 |
+| **Direction called right** | 52% |
+
+The predicted line follows the real one closely, so the error looks small. But tomorrow’s price is usually near today’s, and 52% on direction is close to a coin toss.
+
+</details>
+
+<details>
+<summary><b>Compared with the simplest guess</b></summary>
+
+| Method | Average error |
+|---|---|
+| **Our LSTM** | 1.62% |
+| **Guess that tomorrow equals today** | About 0.7% |
+
+The simple guess has less than half the error. I added this check after the course. I estimated the 0.7% from the test chart in the notebook, so it is close but not exact.
+
+The chart shows why. The predicted line is smooth, reacts late and stays below the real price on most days.
+
+</details>
+
+<details>
+<summary><b>The network, in full</b></summary>
 
 | Layer | What it does | Values it learns |
 |---|---|---|
@@ -140,67 +132,8 @@ These were used to study the data. The model itself sees only closing prices.
 
 </details>
 
-### Training settings, in full
-
 <details>
-<summary><b>Show the training settings</b></summary>
-
-| Setting | Value |
-|---|---|
-| **Input** | 60 days of closing prices, scaled between 0 and 1 |
-| **Output** | The next day’s closing price |
-| **Optimizer and loss** | Adam, mean squared error |
-| **Batch size** | 32 |
-| **Passes through the data (epochs)** | Up to 50 |
-| **Validation** | 10% of the training part |
-| **Early stopping** | Stop after 10 passes with no improvement, and keep the best version |
-| **Saved training log** | Stopped after pass 23. Pass 13 was the best |
-
-</details>
-
-## Decisions and results
-
-### Decisions and trade-offs
-
-| Decision | Why |
-|---|---|
-| **Split by date instead of at random** | A random split would let the model see the future |
-| **Closing price as the only input** | Keeps the first model simple, but leaves the indicators unused |
-| **Report direction as well as price error** | Direction shows whether the model is useful, not just close |
-
-### Results
-
-| Measure | Test period |
-|---|---|
-| **Average percentage error (MAPE)** | 1.62% |
-| **Average error** | 383 points |
-| **RMSE** | 458 points |
-| **R²** | 0.91 |
-| **Direction called right** | 52% |
-
-The predicted line follows the real one closely, so the error looks small. But tomorrow’s price is usually near today’s, and 52% on direction is close to a coin toss.
-
-### Compared with the simplest guess
-
-| Method | Average error |
-|---|---|
-| **Our LSTM** | 1.62% |
-| **Guess that tomorrow equals today** | About 0.7% |
-
-The simple guess has less than half the error. I added this check after the course. I estimated the 0.7% from the test chart in the notebook, so it is close but not exact.
-
-The chart shows why. The predicted line is smooth, reacts late and stays below the real price on most days.
-
-**Get the exact number yourself:** run the notebook, then add this at the end.
-
-```python
-today, tomorrow = actual_price[:-1], actual_price[1:]
-print(np.mean(np.abs((tomorrow - today) / tomorrow)) * 100)
-```
-
-The sector and portfolio charts in the notebook use figures typed in by hand, so they are not results.
-
-### Limits
+<summary><b>Limits</b></summary>
 
 - The model does not beat the simplest guess, that tomorrow equals today.
 - Prices were scaled using the full period before splitting, which gives the model a small hint about the future.
@@ -210,17 +143,22 @@ The sector and portfolio charts in the notebook use figures typed in by hand, so
 - The report has some figures that differ from the notebook. This page uses the notebook.
 - One index and one test period are not enough to generalize.
 
-### What I would do next
+</details>
 
-- Add the simple guess to the notebook and use it as the score to beat.
-- Scale using training data only.
-- Predict the daily change instead of the price, so the model can’t score well by staying near yesterday.
-- Feed in the indicators and test on several time periods.
-- Only then try more, such as news sentiment or newer models.
+<details>
+<summary><b>Check the simple guess yourself</b></summary>
 
-## Terms and takeaways
+**Get the exact number yourself:** run the notebook, then add this at the end.
 
-### Words to know
+```python
+today, tomorrow = actual_price[:-1], actual_price[1:]
+print(np.mean(np.abs((tomorrow - today) / tomorrow)) * 100)
+```
+
+</details>
+
+<details>
+<summary><b>Terms used</b></summary>
 
 | Term | Plain meaning |
 |---|---|
@@ -232,11 +170,30 @@ The sector and portfolio charts in the notebook use figures typed in by hand, so
 | **Baseline** | The simplest guess a model has to beat |
 | **Data leakage** | When information from the test period slips into training |
 
-### What I learned
+</details>
 
-- One good number can hide a weak model. Choose a second measure that tests whether it is useful.
-- Always compare with the simplest possible guess before praising a complex model.
-- With data over time, never let the model see the future, not even through scaling.
+<details>
+<summary><b>Questions you might have</b></summary>
+
+**If the model lost to a simple guess, what is the value of this project?**<br>
+I learned to check a model properly. I can explain why a low error misled us, which test showed it, and what I would change. That matters more than a good-looking number.
+
+**Why does a 1.62% error not mean it works?**<br>
+Prices usually change little in a day. Guessing that tomorrow equals today is off by only about 0.7%, so the model adds nothing useful yet.
+
+**Why use an LSTM?**<br>
+It is designed for data in sequence, so it was a reasonable choice for daily prices. We didn’t compare it with simpler models, and we should have.
+
+**Would you trade with it?**<br>
+No. With 52% on direction and trading costs on top, it would not be sensible.
+
+**Did future data leak into training?**<br>
+The split was by date, but prices were scaled using the whole period first. That is a small leak, and I would fix it.
+
+**What would you change first?**<br>
+Predict the daily change instead of the price, and compare every version with the simple guess. That decides whether the rest of the work is worth doing.
+
+</details>
 
 ## Run it yourself
 
