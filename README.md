@@ -16,15 +16,15 @@ We trained a model on six years of NIFTY 50 prices to predict the next day’s c
 
 ## The project, start to end
 
-**1. The question**
+### 1. The question
 
 The project asked whether a model can predict the next day’s NIFTY 50 closing price from past prices alone. I worked in a team of two. I collected the data, wrote the code, trained the model and wrote the report.
 
-**2. The basic idea**
+### 2. The basic idea
 
 Prices arrive in order, so that order may contain a pattern. However, tomorrow’s price is usually close to today’s, so a small error is easy to achieve and proves little. A useful model must do better than simply assuming that tomorrow equals today.
 
-**3. What we chose, and why**
+### 3. What we chose, and why
 
 We made three main decisions.
 
@@ -32,46 +32,44 @@ We made three main decisions.
 - **Closing price only:** It kept the first model simple.
 - **Split by date:** A random split would have allowed the model to see the future.
 
-**4. How it works**
+### 4. How it works
 
 We used 1,477 trading days from 2019 to 2024. The model reads 60 days of prices and predicts the next one. It was trained on the oldest 80% of the data and tested on the most recent 274 days.
 
-**5. The result**
+### 5. The result
 
 The price error looks good, but the direction does not.
 
-- **1.62%:** average price error.
-- **52%:** of up or down movements predicted correctly, which is close to a coin toss.
-- **About 0.7%:** error from assuming that tomorrow equals today, estimated from the test chart.
+- **1.62%** average price error.
+- **52%** of up or down movements predicted correctly, which is close to a coin toss.
+- **About 0.7%** error from assuming that tomorrow equals today, estimated from the test chart.
 
-**6. What it means**
+### 6. What it means
 
 The simple assumption has a smaller error than our model, so the model is not useful for trading. I found this when I checked it after the course.
 
-**7. What went wrong**
+### 7. What went wrong
 
 We scaled the prices using the full period, which gave the model a small hint about the future. We also did not compare it with simpler models at the beginning.
 
-**8. What I would do next**
+### 8. What I would do next
 
 I would predict the daily change instead of the price, so that the model cannot score well by staying close to yesterday’s value. I would also compare every version with the simple assumption over several time periods.
 
-**9. What I learned**
+### 9. What I learned
 
 One good number can hide a weak model.
 
-## In one picture
+## The steps at a glance
 
-```mermaid
-flowchart TD
-    S0["<b>Collect</b><br/>1,477 trading days, 2019 to 2024"]
-    S1["<b>Clean and add indicators</b><br/>1,428 days left"]
-    S2["<b>Explore</b><br/>Trends, returns and correlation"]
-    S3["<b>Make windows</b><br/>60 days in, next day out"]
-    S4["<b>Train</b><br/>Oldest 80% of the data"]
-    S5["<b>Test</b><br/>Most recent 20%"]
-    S0 --> S1 --> S2 --> S3 --> S4 --> S5
-```
+| Step | What happens |
+|---|---|
+| **1. Collect** | 1,477 trading days, 2019 to 2024 |
+| **2. Clean and add indicators** | 1,428 days left |
+| **3. Explore** | Trends, returns and correlation |
+| **4. Make windows** | 60 days in, next day out |
+| **5. Train** | Oldest 80% of the data |
+| **6. Test** | Most recent 20% |
 
 ## More details
 
@@ -123,7 +121,7 @@ The chart shows why. The predicted line is smooth, reacts late and stays below t
 </details>
 
 <details>
-<summary><b>The network, in full</b></summary>
+<summary><b>The network</b></summary>
 
 | Layer | What it does | Values it learns |
 |---|---|---|
