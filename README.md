@@ -26,7 +26,7 @@
 - **Problem:** Can a neural network use past prices to say something useful about tomorrow’s NIFTY 50 close?
 - **What I did:** In a team of two, I collected the data, wrote the code, trained the LSTM and wrote the report.
 - **Result:** 1.62% average price error, but only 52% of up or down moves called right.
-- **Limit:** It was not compared with a simple guess, so it should not be used for trading.
+- **Limit:** A simple guess, that tomorrow equals today, does better. So it should not be used for trading.
 - **Tools:** Python, TensorFlow/Keras, Pandas, NumPy, scikit-learn, yfinance
 
 ## See the result
@@ -43,11 +43,18 @@ We wanted to see if a computer could learn from past prices and guess tomorrow�
 
 We gave it six years of daily prices. It looked at 60 days at a time and guessed the next one. Its guesses were off by only 1.62% on average, which sounds great.
 
-But when we asked a simpler question, will the price go up or down, it was right only 52% of the time. That is almost a coin toss. So the real lesson is that a model can look accurate and still not be useful.
+But when we asked a simpler question, will the price go up or down, it was right only 52% of the time. That is almost a coin toss. Even the guess “tomorrow will be the same as today” has a smaller error. So the real lesson is that a model can look accurate and still not be useful.
 
 ### Problem
 
 Prices move every day, and a chart can make almost any model look good. The question was whether an LSTM can learn something useful from past prices, and how to judge that fairly.
+
+### Goal
+
+- Collect and clean several years of NIFTY 50 prices.
+- Study trends, daily changes and common market indicators.
+- Train an LSTM to predict the next day’s closing price.
+- Reach an average error below 2%.
 
 ## How it works
 
@@ -85,6 +92,13 @@ flowchart TD
 | **7. Train** | Up to 50 passes, 32 windows at a time, stopping early when it no longer improves |
 | **8. Measure** | Price error, R² and how often the direction was right |
 
+### Why an LSTM
+
+- Prices come in order, and an LSTM is made for data in order.
+- It can keep or forget what it saw earlier in the 60 days.
+- A plain neural network treats each input on its own.
+- Older methods such as ARIMA mostly follow simple, straight patterns.
+
 ### The indicators
 
 | Indicator | What it shows |
@@ -95,6 +109,54 @@ flowchart TD
 | **Bollinger Bands** | How far the price has moved from its usual range |
 
 These were used to study the data. The model itself sees only closing prices.
+
+### What the data showed
+
+| What we looked at | What we found |
+|---|---|
+| **Closing price** | From 7,610 to 26,216 points, with an average of 16,373 |
+| **Daily change** | 0.058% on average, with a typical swing (standard deviation) of 1.17% |
+| **Shape of daily changes** | Rare big moves happen far more often than in a normal curve (kurtosis 18.8), and the biggest are falls (skewness −1.23) |
+| **Price and moving averages** | Almost the same line (correlation 0.99 to 1.00), so the averages add little new information |
+| **Price and RSI** | Almost no link (0.09) |
+| **RSI and MACD** | Move together (0.72) |
+| **Price and volume** | Move in opposite directions over this period (−0.60) |
+
+### The network, in full
+
+<details>
+<summary><b>Show each layer</b></summary>
+
+| Layer | What it does | Values it learns |
+|---|---|---|
+| **LSTM, 128 units** | Reads the 60 days in order | 66,560 |
+| **Dropout, 20%** | Turns off random units so it can’t memorize | 0 |
+| **LSTM, 64 units** | Turns the sequence into one summary | 49,408 |
+| **Dropout, 20%** | Same as above | 0 |
+| **Dense, 32 units** | Combines the summary | 2,080 |
+| **Dense, 1 unit** | Gives the predicted price | 33 |
+
+118,081 values in total, learned from 1,094 examples.
+
+</details>
+
+### Training settings, in full
+
+<details>
+<summary><b>Show the training settings</b></summary>
+
+| Setting | Value |
+|---|---|
+| **Input** | 60 days of closing prices, scaled between 0 and 1 |
+| **Output** | The next day’s closing price |
+| **Optimizer and loss** | Adam, mean squared error |
+| **Batch size** | 32 |
+| **Passes through the data (epochs)** | Up to 50 |
+| **Validation** | 10% of the training part |
+| **Early stopping** | Stop after 10 passes with no improvement, and keep the best version |
+| **Saved training log** | Stopped after pass 23. Pass 13 was the best |
+
+</details>
 
 ## Decisions and results
 
@@ -118,20 +180,43 @@ These were used to study the data. The model itself sees only closing prices.
 
 The predicted line follows the real one closely, so the error looks small. But tomorrow’s price is usually near today’s, and 52% on direction is close to a coin toss.
 
+### Compared with the simplest guess
+
+| Method | Average error |
+|---|---|
+| **Our LSTM** | 1.62% |
+| **Guess that tomorrow equals today** | About 0.7% |
+
+The simple guess has less than half the error. I added this check after the course. I estimated the 0.7% from the test chart in the notebook, so it is close but not exact.
+
+The chart shows why. The predicted line is smooth, reacts late and stays below the real price on most days.
+
+**Get the exact number yourself:** run the notebook, then add this at the end.
+
+```python
+today, tomorrow = actual_price[:-1], actual_price[1:]
+print(np.mean(np.abs((tomorrow - today) / tomorrow)) * 100)
+```
+
 The sector and portfolio charts in the notebook use figures typed in by hand, so they are not results.
 
 ### Limits
 
-- There is no comparison with the simplest guess, that tomorrow equals today.
+- The model does not beat the simplest guess, that tomorrow equals today.
 - Prices were scaled using the full period before splitting, which gives the model a small hint about the future.
 - The sector chart uses figures typed in by hand, not calculated from the data, so I don’t count it as a result.
+- The direction score compares changes in the predicted line with changes in the real one. A stricter test would compare each prediction with today’s real price.
+- The saved training log and the loss chart come from different runs. It needs one clean run from start to end.
+- The report has some figures that differ from the notebook. This page uses the notebook.
 - One index and one test period are not enough to generalize.
 
 ### What I would do next
 
-- Add the simple baseline first. If the model can’t beat it, stop there.
+- Add the simple guess to the notebook and use it as the score to beat.
 - Scale using training data only.
+- Predict the daily change instead of the price, so the model can’t score well by staying near yesterday.
 - Feed in the indicators and test on several time periods.
+- Only then try more, such as news sentiment or newer models.
 
 ## Terms and takeaways
 
