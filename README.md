@@ -1,5 +1,14 @@
 # Stock-Market-Price-Prediction-and-Analysis-Using-Python
 
+<!-- summary -->
+# Summary
+
+- **Problem:** Can a neural network use past prices to say something useful about tomorrow's NIFTY 50 close?
+- **What I did:** In a team of two, I collected the data, wrote the code, trained the LSTM and wrote the report.
+- **Result:** 1.62% average price error, but only 52% of up or down moves called right.
+- **Limit:** It was not compared with a simple guess, so it should not be used for trading.
+- **Tools:** Python, TensorFlow/Keras, Pandas, NumPy, scikit-learn, yfinance
+
 <!-- demo -->
 # Result at a Glance
 
