@@ -18,52 +18,47 @@ We trained a model on six years of NIFTY 50 prices to predict the next day’s c
 
 **1. The question**
 
-- Can a model learn tomorrow’s NIFTY 50 price from past prices alone?
-- I worked in a team of two. I collected the data, wrote the code, trained the model and wrote the report.
+The project asked whether a model can predict the next day’s NIFTY 50 closing price from past prices alone. I worked in a team of two. I collected the data, wrote the code, trained the model and wrote the report.
 
 **2. The basic idea**
 
-- Prices come in order, so the order may hold a pattern.
-- But tomorrow’s price is usually close to today’s. So a small error is easy to get, and it proves little.
-- A useful model must beat the simplest guess: tomorrow equals today.
+Prices arrive in order, so that order may contain a pattern. However, tomorrow’s price is usually close to today’s, so a small error is easy to achieve and proves little. A useful model must do better than simply assuming that tomorrow equals today.
 
 **3. What we chose, and why**
 
-- An LSTM, because it reads data in order and can keep or forget what it saw.
-- Only the closing price, to keep the first model simple.
-- A split by date, because a random split would let the model see the future.
+We made three main decisions.
+
+- **LSTM:** This type of network reads data in order and can keep or forget earlier information.
+- **Closing price only:** It kept the first model simple.
+- **Split by date:** A random split would have allowed the model to see the future.
 
 **4. How it works**
 
-- We took 1,477 trading days, from 2019 to 2024, and scaled the prices from 0 to 1.
-- The model reads 60 days and predicts the next one.
-- It trained on the oldest 80% and was tested on the latest 274 days.
-- To stop it from memorizing, we used dropout and stopped training when it no longer improved.
+We used 1,477 trading days from 2019 to 2024. The model reads 60 days of prices and predicts the next one. It was trained on the oldest 80% of the data and tested on the most recent 274 days.
 
 **5. The result**
 
-- The average error was 1.62%, which looks good.
-- But it got up or down right only 52% of the time, which is almost a coin toss.
+The price error looks good, but the direction does not.
 
-**6. What it really means**
+- **1.62%:** average price error.
+- **52%:** of up or down movements predicted correctly, which is close to a coin toss.
+- **About 0.7%:** error from assuming that tomorrow equals today, estimated from the test chart.
 
-- Guessing “same as today” is off by only about 0.7%, so our model loses to it.
-- I estimated this from the chart after the course.
-- I would not trade with it, because 52% would not cover the costs.
+**6. What it means**
 
-**7. What was wrong**
+The simple assumption has a smaller error than our model, so the model is not useful for trading. I found this when I checked it after the course.
 
-- We scaled the prices using the full period, so a little of the future leaked in.
-- We did not compare with simple models at the start.
+**7. What went wrong**
+
+We scaled the prices using the full period, which gave the model a small hint about the future. We also did not compare it with simpler models at the beginning.
 
 **8. What I would do next**
 
-- Predict the daily change, because then the model can’t score well by copying yesterday.
-- Compare every version with the simple guess, over several time periods.
+I would predict the daily change instead of the price, so that the model cannot score well by staying close to yesterday’s value. I would also compare every version with the simple assumption over several time periods.
 
 **9. What I learned**
 
-- One good number can hide a weak model.
+One good number can hide a weak model.
 
 ## In one picture
 
