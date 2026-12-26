@@ -15,11 +15,11 @@
 3. [Understand the project](#understand-the-project)
 4. [How it works](#how-it-works)
 5. [Decisions and results](#decisions-and-results)
-6. [Study guide](#study-guide)
+6. [Terms and takeaways](#terms-and-takeaways)
 7. [Run it yourself](#run-it-yourself)
 8. [What is in this repository](#what-is-in-this-repository)
 
-**Short on time?** Read [At a glance](#at-a-glance). **Studying it?** Go in order, then answer the questions in the [Study guide](#study-guide) without looking.
+**Short on time?** Read [At a glance](#at-a-glance). New words are explained in [Terms and takeaways](#terms-and-takeaways).
 
 ## At a glance
 
@@ -133,7 +133,7 @@ The sector and portfolio charts in the notebook use figures typed in by hand, so
 - Scale using training data only.
 - Feed in the indicators and test on several time periods.
 
-## Study guide
+## Terms and takeaways
 
 ### Words to know
 
@@ -152,45 +152,6 @@ The sector and portfolio charts in the notebook use figures typed in by hand, so
 - One good number can hide a weak model. Choose a second measure that tests whether it is useful.
 - Always compare with the simplest possible guess before praising a complex model.
 - With data over time, never let the model see the future, not even through scaling.
-
-### Test yourself
-
-Answer out loud first, then open the answer.
-
-<details>
-<summary><b>Why does a 1.62% error not mean it works?</b></summary>
-
-Prices usually change little in a day. Guessing that tomorrow equals today would also give a small error.
-
-</details>
-
-<details>
-<summary><b>Why use an LSTM?</b></summary>
-
-It is designed for data in sequence, so it was a reasonable choice for daily prices. We didn’t compare it with simpler models, and we should have.
-
-</details>
-
-<details>
-<summary><b>Would you trade with it?</b></summary>
-
-No. With 52% on direction and trading costs on top, it would not be sensible.
-
-</details>
-
-<details>
-<summary><b>Did future data leak into training?</b></summary>
-
-The split was by date, but prices were scaled using the whole period first. That is a small leak, and I would fix it.
-
-</details>
-
-<details>
-<summary><b>What would you change first?</b></summary>
-
-Add the simple baseline. It decides whether the rest of the work is worth doing.
-
-</details>
 
 ## Run it yourself
 
