@@ -14,7 +14,7 @@ We trained a model on six years of NIFTY 50 prices to predict the next day’s c
 
 *Actual and predicted prices on the last 274 trading days, which were kept out of training.*
 
-## The project, start to end
+## Project walkthrough
 
 ### 1. The question
 
