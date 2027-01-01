@@ -1,6 +1,6 @@
 # Stock Market Price Prediction & Analysis Using Python
 
-We trained a model on six years of NIFTY 50 prices to predict the next day’s close. The average error was 1.62%, which looks good. But it got the direction right only 52% of the time, and simply guessing “same as today” does better. The real lesson was how to judge a model honestly.
+This project uses an LSTM neural network to forecast the next day’s NIFTY 50 closing price from past prices. Over 274 test days, it reached an average price error of 1.62% and a directional accuracy of 52%.
 
 [Notebook](Demonstration.ipynb) | [Run it in Google Colab](https://colab.research.google.com/github/samaythakur/Stock-Market-Price-Prediction-and-Analysis-Using-Python/blob/main/Demonstration.ipynb) | [Report](Report%20%26%20PPT/Report.pdf) | [Slides](Report%20%26%20PPT/PPT.pptx) | [Project page](https://samaythakur.vercel.app/#nifty-50-prediction)
 
@@ -8,72 +8,55 @@ We trained a model on six years of NIFTY 50 prices to predict the next day’s c
 |---|---|---|---|
 | Course project, sixth semester | March – May 2026 | 2 students | Python, TensorFlow/Keras, Pandas, NumPy, scikit-learn, yfinance |
 
-## See the result
+## Result chart
 
 ![Actual and predicted NIFTY 50 closing prices on the test period](images/result.jpg)
 
 *Actual and predicted prices on the last 274 trading days, which were kept out of training.*
 
-## Project walkthrough
+## Introduction
 
-### 1. The question
+The NIFTY 50 is an index of 50 large companies on India’s National Stock Exchange. This study tests whether a neural network can predict its next closing price from six years of past prices.
 
-The project asked whether a model can predict the next day’s NIFTY 50 closing price from past prices alone. I worked in a team of two. I collected the data, wrote the code, trained the model and wrote the report.
+Each day’s price is usually close to the previous one, so a small error is easy to obtain and proves little about the model. A useful model must do better than the assumption that tomorrow’s price equals today’s. This assumption is called the naive baseline.
 
-### 2. The basic idea
+It was conducted by a team of two as a course project. I collected the data, wrote the code, trained the model and prepared the report.
 
-Prices arrive in order, so that order may contain a pattern. However, tomorrow’s price is usually close to today’s, so a small error is easy to achieve and proves little. A useful model must do better than simply assuming that tomorrow equals today.
+## Model selection
 
-### 3. What we chose, and why
+The study uses a [long short-term memory (LSTM) network](https://doi.org/10.1162/neco.1997.9.8.1735), because this type of network reads data in order and can keep or forget earlier information. Only the closing price was used as input, which kept the first model simple.
 
-We made three main decisions.
+## Methodology
 
-- **LSTM:** This type of network reads data in order and can keep or forget earlier information.
-- **Closing price only:** It kept the first model simple.
-- **Split by date:** A random split would have allowed the model to see the future.
+The dataset contains 1,477 trading days from January 2019 to December 2024. Common indicators were added to study the data, which left 1,428 days. The closing prices were scaled to between 0 and 1. The model reads 60 days of closing prices and predicts the next day.
 
-### 4. How it works
+The data was divided by date and not at random, because a random split would have let the model see the future. The model was trained on the earliest 80% and tested on the most recent 274 days.
 
-We used 1,477 trading days from 2019 to 2024. The model reads 60 days of prices and predicts the next one. It was trained on the oldest 80% of the data and tested on the most recent 274 days.
+## Results
 
-### 5. The result
+| Measure | LSTM model | Naive baseline |
+|---|---|---|
+| **Average percentage error (MAPE)** | 1.62% | About 0.7%, estimated from the test chart |
+| **Direction predicted correctly** | 52% | Not applicable |
+| **R²** | 0.91 | Not calculated |
 
-The price error looks good, but the direction does not.
+Because the naive baseline has a lower error, the model is not suitable for trading. I found this when I compared the two after the course. The predicted line is smooth, responds late, and remains below the actual price on most days.
 
-- **1.62%** average price error.
-- **52%** of up or down movements predicted correctly, which is close to a coin toss.
-- **About 0.7%** error from assuming that tomorrow equals today, estimated from the test chart.
+## Limitations and future work
 
-### 6. What it means
+The prices were scaled using the full period before the data was divided, which gave the model a small amount of information about the future. One index and one test period are not enough to draw a general conclusion.
 
-The simple assumption has a smaller error than our model, so the model is not useful for trading. I found this when I checked it after the course.
+Future work would predict the daily change rather than the price, so that the model cannot score well by staying close to the previous value. Each version would also be compared with the naive baseline over several time periods.
 
-### 7. What went wrong
+## Conclusion
 
-We scaled the prices using the full period, which gave the model a small hint about the future. We also did not compare it with simpler models at the beginning.
+A low price error alone does not prove that a model is useful. Forecasting models should be compared with a naive baseline and evaluated on more than one measure.
 
-### 8. What I would do next
+The [project page](https://samaythakur.vercel.app/#nifty-50-prediction) gives the complete explanation, with pictures and references.
 
-I would predict the daily change instead of the price, so that the model cannot score well by staying close to yesterday’s value. I would also compare every version with the simple assumption over several time periods.
+## Technical details
 
-### 9. What I learned
-
-One good number can hide a weak model.
-
-## The steps at a glance
-
-| Step | What happens |
-|---|---|
-| **1. Collect** | 1,477 trading days, 2019 to 2024 |
-| **2. Clean and add indicators** | 1,428 days left |
-| **3. Explore** | Trends, returns and correlation |
-| **4. Make windows** | 60 days in, next day out |
-| **5. Train** | Oldest 80% of the data |
-| **6. Test** | Most recent 20% |
-
-## More details
-
-Click a line to open it.
+Select a line to open it.
 
 <details>
 <summary><b>Step by step</b></summary>
@@ -92,7 +75,7 @@ Click a line to open it.
 </details>
 
 <details>
-<summary><b>Results</b></summary>
+<summary><b>All measurements</b></summary>
 
 | Measure | Test period |
 |---|---|
@@ -102,21 +85,21 @@ Click a line to open it.
 | **R²** | 0.91 |
 | **Direction called right** | 52% |
 
-The predicted line follows the real one closely, so the error looks small. But tomorrow’s price is usually near today’s, and 52% on direction is close to a coin toss.
+The predicted line follows the actual one closely, so the error appears small. However, each day’s price is usually close to the previous one, and 52% on direction is close to a coin toss.
 
 </details>
 
 <details>
-<summary><b>Compared with the simplest guess</b></summary>
+<summary><b>Comparison with the naive baseline</b></summary>
 
 | Method | Average error |
 |---|---|
 | **Our LSTM** | 1.62% |
 | **Guess that tomorrow equals today** | About 0.7% |
 
-The simple guess has less than half the error. I added this check after the course. I estimated the 0.7% from the test chart in the notebook, so it is close but not exact.
+The naive baseline has less than half the error of the model. I added this comparison after the course. The 0.7% was estimated from the test chart in the notebook, so it is close but not exact.
 
-The chart shows why. The predicted line is smooth, reacts late and stays below the real price on most days.
+The chart helps to explain the difference. The predicted line is smooth, responds late, and remains below the actual price on most days.
 
 </details>
 
@@ -126,7 +109,7 @@ The chart shows why. The predicted line is smooth, reacts late and stays below t
 | Layer | What it does | Values it learns |
 |---|---|---|
 | **LSTM, 128 units** | Reads the 60 days in order | 66,560 |
-| **Dropout, 20%** | Turns off random units so it can’t memorize | 0 |
+| **Dropout, 20%** | Turns off random units so it cannot memorize | 0 |
 | **LSTM, 64 units** | Turns the sequence into one summary | 49,408 |
 | **Dropout, 20%** | Same as above | 0 |
 | **Dense, 32 units** | Combines the summary | 2,080 |
@@ -137,22 +120,22 @@ The chart shows why. The predicted line is smooth, reacts late and stays below t
 </details>
 
 <details>
-<summary><b>Limits</b></summary>
+<summary><b>Detailed limitations</b></summary>
 
-- The model does not beat the simplest guess, that tomorrow equals today.
-- Prices were scaled using the full period before splitting, which gives the model a small hint about the future.
-- The sector chart uses figures typed in by hand, not calculated from the data, so I don’t count it as a result.
+- The model does not do better than the naive baseline.
+- Prices were scaled using the full period before splitting, which gave the model a small amount of information about the future.
+- The sector chart uses figures typed in by hand, not calculated from the data, so it is not treated as a result.
 - The direction score compares changes in the predicted line with changes in the real one. A stricter test would compare each prediction with today’s real price.
-- The saved training log and the loss chart come from different runs. It needs one clean run from start to end.
+- The saved training log and the loss chart come from different runs. One complete run from start to end is still required.
 - The report and slides first showed results from other runs. They were corrected on 2 January 2027 to match the notebook.
-- One index and one test period are not enough to generalize.
+- One index and one test period are not enough to draw a general conclusion.
 
 </details>
 
 <details>
-<summary><b>Check the simple guess yourself</b></summary>
+<summary><b>How to calculate the naive baseline</b></summary>
 
-**Get the exact number:** run the notebook, then add this at the end.
+To calculate the exact value, run the notebook and then add this at the end.
 
 ```python
 today, tomorrow = actual_price[:-1], actual_price[1:]
@@ -162,21 +145,21 @@ print(np.mean(np.abs((tomorrow - today) / tomorrow)) * 100)
 </details>
 
 <details>
-<summary><b>Terms used</b></summary>
+<summary><b>Terms</b></summary>
 
-| Term | Plain meaning |
+| Term | Definition |
 |---|---|
-| **NIFTY 50** | An index of 50 large companies on India’s National Stock Exchange |
-| **LSTM** | Long short-term memory: a neural network for data in sequence |
-| **MAPE** | Mean absolute percentage error: the average error as a percentage |
-| **RMSE** | Root mean squared error: an average error that punishes big misses more |
-| **R²** | How much of the movement the model explains, where 1 is perfect |
-| **Baseline** | The simplest guess a model has to beat |
-| **Data leakage** | When information from the test period slips into training |
+| **NIFTY 50** | The NIFTY 50 is an index of 50 large companies on India’s National Stock Exchange. |
+| **LSTM** | Long short-term memory is a type of neural network for data in sequence. |
+| **MAPE** | Mean absolute percentage error is the average error as a percentage. |
+| **RMSE** | Root mean squared error is an average error that gives more weight to large errors. |
+| **R²** | R² shows how much of the movement the model explains, where 1 is perfect. |
+| **Baseline** | A baseline is the simplest prediction that a model must beat. |
+| **Data leakage** | Data leakage happens when information from the test period enters the training. |
 
 </details>
 
-## Run it yourself
+## How to run it
 
 **In the browser:** open the [notebook in Google Colab](https://colab.research.google.com/github/samaythakur/Stock-Market-Price-Prediction-and-Analysis-Using-Python/blob/main/Demonstration.ipynb) and choose **Runtime > Run all**.
 
@@ -189,7 +172,7 @@ jupyter notebook Demonstration.ipynb
 
 The notebook downloads the prices itself. Training starts from random values, so your numbers will differ a little.
 
-## What is in this repository
+## Repository contents
 
 | File or folder | What it is |
 |---|---|
