@@ -144,7 +144,7 @@ The chart shows why. The predicted line is smooth, reacts late and stays below t
 - The sector chart uses figures typed in by hand, not calculated from the data, so I don’t count it as a result.
 - The direction score compares changes in the predicted line with changes in the real one. A stricter test would compare each prediction with today’s real price.
 - The saved training log and the loss chart come from different runs. It needs one clean run from start to end.
-- The report has some figures that differ from the notebook. This page uses the notebook.
+- The report and slides first showed results from other runs. They were corrected on 2 January 2027 to match the notebook.
 - One index and one test period are not enough to generalize.
 
 </details>
